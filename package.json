@@ -41,5 +41,5 @@
     "vitest": "^5.1.2",
     "zip-a-folder": "7.3.0"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.25.1"
 }
