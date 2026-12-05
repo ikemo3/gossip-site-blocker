@@ -232,8 +232,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.1)(tsx@4.23.15))
       zip-a-folder:
-        specifier: 7.3.0
-        version: 7.3.0
+        specifier: 7.4.0
+        version: 7.4.0
 
 packages:
 
@@ -1705,8 +1705,8 @@ packages:
   xmlchars@2.2.0:
     resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
 
-  zip-a-folder@7.3.0:
-    resolution: {integrity: sha512-mqYfhbQCJi/s79BoTtIuE+fJSGTAcjgNnBfp551GsQRN4M9GsOzM8JolVSZqGPGLBU5wob5cRk5yInu2jd6Gpw==}
+  zip-a-folder@7.4.0:
+    resolution: {integrity: sha512-Dnmz0djvJmT8hPjJo7yym1T6UfRWX9o5zavRlMMjDGNWkWUPgl00kVhzM568NgvvYcg7zMz/uAfZnmEkIIpO6Q==}
     engines: {node: ^22.20 || ^24.12 || >=25}
     hasBin: true
 
@@ -2770,7 +2770,7 @@ snapshots:
 
   xmlchars@2.2.0: {}
 
-  zip-a-folder@7.3.0:
+  zip-a-folder@7.4.0:
     dependencies:
       '@napi-rs/lzma': 1.5.3
       tinyglobby: 0.2.17
