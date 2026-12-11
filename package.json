@@ -28,7 +28,7 @@
   "devDependencies": {
     "@types/chrome": "0.3.10",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "date-fns": "4.4.0",
     "dependency-cruiser": "^18.9.1",
     "jsdom": "^31.0.1",
