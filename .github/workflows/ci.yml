@@ -16,7 +16,7 @@ permissions:
   actions: read
 
 env:
-  node-version: "26.15.0"
+  node-version: "26.15.1"
   pnpm-version: "12.29.0"
 
 jobs:
