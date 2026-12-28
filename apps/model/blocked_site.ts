@@ -1,7 +1,7 @@
 const SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
 const PORT_SUFFIX_PATTERN = /^[0-9]+(?:$|[/?#])/;
 
-function stripScheme(url: string): string {
+export function stripScheme(url: string): string {
   return url.replace(SCHEME_PATTERN, "");
 }
 
@@ -72,12 +72,22 @@ class BlockedSite {
     return url === this.url;
   }
 
+  public matchesExactly(url: string): boolean {
+    return stripScheme(this.url) === stripScheme(url);
+  }
+
   /**
    *
    * @param {BlockedSite} site
    */
   public strongerThan(site: BlockedSite): boolean {
-    return stripScheme(this.url).length > stripScheme(site.url).length;
+    const thisLength = stripScheme(this.url).length;
+    const otherLength = stripScheme(site.url).length;
+    if (thisLength !== otherLength) {
+      return thisLength > otherLength;
+    }
+
+    return this.block_type === "hard" && site.block_type !== "hard";
   }
 
   getUrl(): string {

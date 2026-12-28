@@ -215,4 +215,15 @@ describe("BlockedSites", () => {
       schemeDomainRule,
     );
   });
+
+  it("prefers hard block over soft block when scheme-stripped lengths tie regardless of order", () => {
+    const softWithScheme = new BlockedSite("https://note.com/ikemo", "soft");
+    const hardPlain = new BlockedSite("note.com/ikemo", "hard");
+
+    const softFirst = new BlockedSites([softWithScheme, hardPlain]);
+    const hardFirst = new BlockedSites([hardPlain, softWithScheme]);
+
+    expect(softFirst.matches("https://note.com/ikemo/n/abc")).toBe(hardPlain);
+    expect(hardFirst.matches("https://note.com/ikemo/n/abc")).toBe(hardPlain);
+  });
 });
