@@ -90,6 +90,37 @@ describe("BlockState", () => {
     expect(blockState.getState()).toBe("soft");
   });
 
+  it("block by URL exactly when stored rule includes scheme", () => {
+    const target = createContents("https://note.com/ikemo", false);
+    const sites = createSites("soft", "https://note.com/ikemo");
+
+    const blockState = new BlockState(target, sites, [], [], true);
+
+    expect(blockState.getReason()!.getType()).toBe(BlockReasonType.URL_EXACTLY);
+    expect(blockState.getReason()!.getReason()).toBe("https://note.com/ikemo");
+    expect(blockState.getState()).toBe("soft");
+  });
+
+  it("does not block sibling path sharing prefix without trailing slash", () => {
+    const target = createContents("https://note.com/ikemo333", false);
+    const sites = createSites("soft", "note.com/ikemo");
+
+    const blockState = new BlockState(target, sites, [], [], true);
+
+    expect(blockState.getReason()).toBeUndefined();
+    expect(blockState.getState()).toBe("none");
+  });
+
+  it("does not block different domain sharing prefix", () => {
+    const target = createContents("https://example.com.evil.org/page", false);
+    const sites = createSites("soft", "example.com");
+
+    const blockState = new BlockState(target, sites, [], [], true);
+
+    expect(blockState.getReason()).toBeUndefined();
+    expect(blockState.getState()).toBe("none");
+  });
+
   it("block by word", () => {
     const target = createContents("http://example.com", true);
     const bannedList = [

@@ -1,3 +1,5 @@
+import removeProtocol from "../libs/string";
+
 const PATTERN_LIST = [
   /(^d\.hatena\.ne\.jp\/[^/]+\/)/,
   /(^ameblo\.jp\/[^/]+\/)/,
@@ -10,7 +12,9 @@ const PATTERN_LIST = [
 ];
 
 function search(urlWithoutProtocol: string, pattern: RegExp): string | null {
-  const found = urlWithoutProtocol.match(pattern);
+  const normalizedUrl = removeProtocol(urlWithoutProtocol);
+  const pathWithoutQuery = normalizedUrl.replace(/\?.*$/, "");
+  const found = pathWithoutQuery.match(pattern);
   if (!found) {
     return null;
   }
@@ -19,7 +23,7 @@ function search(urlWithoutProtocol: string, pattern: RegExp): string | null {
 
   // If the recommended URL is exactly the same as the original URL, it returns null.
   // Because there is no point in recommending it.
-  if (recommended === urlWithoutProtocol) {
+  if (recommended === normalizedUrl) {
     return null;
   }
 
