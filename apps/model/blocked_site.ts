@@ -15,7 +15,46 @@ class BlockedSite {
   }
 
   public contains(url: string): boolean {
-    return url.startsWith(this.url);
+    if (this.url.length === 0 || !url.startsWith(this.url)) {
+      return false;
+    }
+
+    if (url.length === this.url.length) {
+      return true;
+    }
+
+    if (this.url.includes("#")) {
+      return false;
+    }
+
+    const nextChar = url[this.url.length];
+
+    if (this.url.includes("?")) {
+      if (this.url.endsWith("?") || this.url.endsWith("&")) {
+        return true;
+      }
+
+      return nextChar === "&" || nextChar === "#";
+    }
+
+    if (this.url.endsWith("/")) {
+      return true;
+    }
+
+    if (nextChar === "/" || nextChar === "?" || nextChar === "#") {
+      return true;
+    }
+
+    // Allow port delimiter when the blocked URL is a host without a path or port.
+    if (
+      !this.url.includes("/") &&
+      (!this.url.includes(":") || this.url.endsWith("]")) &&
+      nextChar === ":"
+    ) {
+      return true;
+    }
+
+    return false;
   }
 
   public equals(url: string): boolean {
