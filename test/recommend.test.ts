@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import BlockedSite from "../apps/model/blocked_site";
+import BlockedSites from "../apps/model/blocked_sites";
 import makeRecommendUrl from "../apps/model/recommend";
 
 describe("makeRecommendUrl", () => {
@@ -57,5 +59,18 @@ describe("makeRecommendUrl", () => {
       "note.com/ikemo",
     );
     expect(makeRecommendUrl("note.com/ikemo")).toBe(null);
+  });
+
+  it("strips query strings and fragments before recommending and matches original URL", () => {
+    const originalUrl = "https://note.com/ikemo?next=/a";
+    const recommended = makeRecommendUrl(originalUrl);
+
+    expect(recommended).toBe("note.com/ikemo");
+    expect(makeRecommendUrl("note.com/ikemo?next=/a")).toBe("note.com/ikemo");
+    expect(makeRecommendUrl("note.com/ikemo#top")).toBe(null);
+
+    const sites = new BlockedSites([new BlockedSite(recommended!, "soft")]);
+    expect(sites.matches(originalUrl)?.url).toBe("note.com/ikemo");
+    expect(sites.matches("https://note.com/ikemo333?next=/a")).toBeUndefined();
   });
 });

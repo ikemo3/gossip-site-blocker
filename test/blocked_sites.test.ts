@@ -39,12 +39,17 @@ describe("BlockedSite.contains", () => {
       expect(site.contains("example.com:8080/foo")).toBe(true);
     });
 
-    it("does not match other domains sharing the same prefix or subdomains", () => {
+    it("does not match other domains sharing the same prefix, subdomains, or userinfo", () => {
       expect(site.contains("example.com.evil.org")).toBe(false);
       expect(site.contains("example.com.evil.org/foo")).toBe(false);
       expect(site.contains("example.company")).toBe(false);
       expect(site.contains("example.com-test.org")).toBe(false);
       expect(site.contains("sub.example.com")).toBe(false);
+      expect(site.contains("example.com@other.org")).toBe(false);
+      expect(site.contains("example.com:8080@other.org")).toBe(false);
+      expect(site.contains("example.com:pass@other.org")).toBe(false);
+      expect(site.contains("example.com:")).toBe(false);
+      expect(site.contains("example.com:8080abc/foo")).toBe(false);
     });
   });
 
@@ -98,12 +103,29 @@ describe("BlockedSite.contains", () => {
       expect(site.contains("example.com/search?q=foo/bar")).toBe(false);
     });
 
-    it("allows continuation when rule ends with query delimiter", () => {
+    it("allows continuation only for the first query delimiter or trailing ampersand", () => {
       const queryStart = new BlockedSite("example.com/search?", "soft");
       expect(queryStart.contains("example.com/search?q=foo")).toBe(true);
 
       const queryAmp = new BlockedSite("example.com/search?q=foo&", "soft");
       expect(queryAmp.contains("example.com/search?q=foo&page=2")).toBe(true);
+
+      const trailingQuestionInValue = new BlockedSite(
+        "example.com/search?q=foo?",
+        "soft",
+      );
+      expect(
+        trailingQuestionInValue.contains("example.com/search?q=foo?"),
+      ).toBe(true);
+      expect(
+        trailingQuestionInValue.contains("example.com/search?q=foo?&page=2"),
+      ).toBe(true);
+      expect(
+        trailingQuestionInValue.contains("example.com/search?q=foo?#top"),
+      ).toBe(true);
+      expect(
+        trailingQuestionInValue.contains("example.com/search?q=foo?bar"),
+      ).toBe(false);
     });
   });
 
@@ -165,5 +187,32 @@ describe("BlockedSites", () => {
 
     expect(sites.contains("note.com/ikemo/n/abc")).toBe(true);
     expect(sites.contains("note.com/ikemo333")).toBe(false);
+  });
+
+  it("matches scheme-prefixed stored rules without mutating their stored key", () => {
+    const domainRule = new BlockedSite("https://example.com", "soft");
+    const pathRule = new BlockedSite("https://note.com/ikemo", "hard");
+    const sites = new BlockedSites([domainRule, pathRule]);
+
+    expect(sites.matches("https://note.com/ikemo/n/1")).toBe(pathRule);
+    expect(sites.matches("https://note.com/ikemo333")).toBeUndefined();
+    expect(sites.matches("https://example.com:8080/a")).toBe(domainRule);
+    expect(sites.matches("https://example.com.evil.org")).toBeUndefined();
+
+    // Stored keys remain unchanged for lookup/editing/deletion.
+    expect(domainRule.url).toBe("https://example.com");
+    expect(pathRule.url).toBe("https://note.com/ikemo");
+    expect(sites.find("https://note.com/ikemo")).toBe(pathRule);
+  });
+
+  it("compares longest match using scheme-stripped rule lengths", () => {
+    const schemeDomainRule = new BlockedSite("https://note.com", "soft");
+    const plainPathRule = new BlockedSite("note.com/ikemo", "hard");
+    const sites = new BlockedSites([schemeDomainRule, plainPathRule]);
+
+    expect(sites.matches("https://note.com/ikemo/n/abc")).toBe(plainPathRule);
+    expect(sites.matches("https://note.com/ikemo333/n/abc")).toBe(
+      schemeDomainRule,
+    );
   });
 });

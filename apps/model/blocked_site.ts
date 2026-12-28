@@ -1,3 +1,10 @@
+const SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
+const PORT_SUFFIX_PATTERN = /^[0-9]+(?:$|[/?#])/;
+
+function stripScheme(url: string): string {
+  return url.replace(SCHEME_PATTERN, "");
+}
+
 /**
  * Blocked sites
  *
@@ -15,29 +22,33 @@ class BlockedSite {
   }
 
   public contains(url: string): boolean {
-    if (this.url.length === 0 || !url.startsWith(this.url)) {
+    const ruleUrl = stripScheme(this.url);
+    const targetUrl = stripScheme(url);
+
+    if (ruleUrl.length === 0 || !targetUrl.startsWith(ruleUrl)) {
       return false;
     }
 
-    if (url.length === this.url.length) {
+    if (targetUrl.length === ruleUrl.length) {
       return true;
     }
 
-    if (this.url.includes("#")) {
+    if (ruleUrl.includes("#")) {
       return false;
     }
 
-    const nextChar = url[this.url.length];
+    const nextChar = targetUrl[ruleUrl.length];
 
-    if (this.url.includes("?")) {
-      if (this.url.endsWith("?") || this.url.endsWith("&")) {
+    const queryIndex = ruleUrl.indexOf("?");
+    if (queryIndex !== -1) {
+      if (queryIndex === ruleUrl.length - 1 || ruleUrl.endsWith("&")) {
         return true;
       }
 
       return nextChar === "&" || nextChar === "#";
     }
 
-    if (this.url.endsWith("/")) {
+    if (ruleUrl.endsWith("/")) {
       return true;
     }
 
@@ -45,13 +56,13 @@ class BlockedSite {
       return true;
     }
 
-    // Allow port delimiter when the blocked URL is a host without a path or port.
+    // Allow a valid numeric port when the blocked URL is a host without a path or port.
     if (
-      !this.url.includes("/") &&
-      (!this.url.includes(":") || this.url.endsWith("]")) &&
+      !ruleUrl.includes("/") &&
+      (!ruleUrl.includes(":") || ruleUrl.endsWith("]")) &&
       nextChar === ":"
     ) {
-      return true;
+      return PORT_SUFFIX_PATTERN.test(targetUrl.slice(ruleUrl.length + 1));
     }
 
     return false;
@@ -66,7 +77,7 @@ class BlockedSite {
    * @param {BlockedSite} site
    */
   public strongerThan(site: BlockedSite): boolean {
-    return this.url.length > site.url.length;
+    return stripScheme(this.url).length > stripScheme(site.url).length;
   }
 
   getUrl(): string {
