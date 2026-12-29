@@ -101,9 +101,7 @@ class BlockState {
     ) {
       this.state = blockedSite.getState();
 
-      if (
-        blockedSite.matchesExactly(DOMUtils.removeProtocol(content.getUrl()))
-      ) {
+      if (DOMUtils.removeProtocol(content.getUrl()) === blockedSite.url) {
         this.blockReason = new BlockReason(
           BlockReasonType.URL_EXACTLY,
           content.getUrl(),

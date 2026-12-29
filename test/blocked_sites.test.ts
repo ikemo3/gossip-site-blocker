@@ -188,42 +188,4 @@ describe("BlockedSites", () => {
     expect(sites.contains("note.com/ikemo/n/abc")).toBe(true);
     expect(sites.contains("note.com/ikemo333")).toBe(false);
   });
-
-  it("matches scheme-prefixed stored rules without mutating their stored key", () => {
-    const domainRule = new BlockedSite("https://example.com", "soft");
-    const pathRule = new BlockedSite("https://note.com/ikemo", "hard");
-    const sites = new BlockedSites([domainRule, pathRule]);
-
-    expect(sites.matches("https://note.com/ikemo/n/1")).toBe(pathRule);
-    expect(sites.matches("https://note.com/ikemo333")).toBeUndefined();
-    expect(sites.matches("https://example.com:8080/a")).toBe(domainRule);
-    expect(sites.matches("https://example.com.evil.org")).toBeUndefined();
-
-    // Stored keys remain unchanged for lookup/editing/deletion.
-    expect(domainRule.url).toBe("https://example.com");
-    expect(pathRule.url).toBe("https://note.com/ikemo");
-    expect(sites.find("https://note.com/ikemo")).toBe(pathRule);
-  });
-
-  it("compares longest match using scheme-stripped rule lengths", () => {
-    const schemeDomainRule = new BlockedSite("https://note.com", "soft");
-    const plainPathRule = new BlockedSite("note.com/ikemo", "hard");
-    const sites = new BlockedSites([schemeDomainRule, plainPathRule]);
-
-    expect(sites.matches("https://note.com/ikemo/n/abc")).toBe(plainPathRule);
-    expect(sites.matches("https://note.com/ikemo333/n/abc")).toBe(
-      schemeDomainRule,
-    );
-  });
-
-  it("prefers hard block over soft block when scheme-stripped lengths tie regardless of order", () => {
-    const softWithScheme = new BlockedSite("https://note.com/ikemo", "soft");
-    const hardPlain = new BlockedSite("note.com/ikemo", "hard");
-
-    const softFirst = new BlockedSites([softWithScheme, hardPlain]);
-    const hardFirst = new BlockedSites([hardPlain, softWithScheme]);
-
-    expect(softFirst.matches("https://note.com/ikemo/n/abc")).toBe(hardPlain);
-    expect(hardFirst.matches("https://note.com/ikemo/n/abc")).toBe(hardPlain);
-  });
 });
