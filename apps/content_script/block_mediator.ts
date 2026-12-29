@@ -1,7 +1,6 @@
 import { $, DOMUtils } from "../libs/dom";
 import { ApplicationError } from "../libs/error";
 import { BlockReason, BlockReasonType } from "../model/block_reason";
-import { stripScheme } from "../model/blocked_site";
 import BlockedSitesRepository from "../storage/blocked_sites";
 import { BlockType, MenuPositionType } from "../storage/enums";
 import { RegExpRepository } from "../storage/regexp_repository";
@@ -200,7 +199,7 @@ export class BlockMediator implements IBasicBlockMediator, IBlockMediator {
       return;
     }
 
-    if (DOMUtils.removeProtocol(this.url) === stripScheme(pattern)) {
+    if (DOMUtils.removeProtocol(this.url) === pattern) {
       this.blockReason = new BlockReason(
         BlockReasonType.URL_EXACTLY,
         this.url,

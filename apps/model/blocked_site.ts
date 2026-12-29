@@ -1,14 +1,9 @@
-const SCHEME_PATTERN = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
 const PORT_SUFFIX_PATTERN = /^[0-9]+(?:$|[/?#])/;
-
-export function stripScheme(url: string): string {
-  return url.replace(SCHEME_PATTERN, "");
-}
 
 /**
  * Blocked sites
  *
- * @property {string} url Beginning of blocked URL(without scheme).
+ * @property {string} url Beginning of blocked URL (without scheme, to cover both http and https).
  * @property {"soft"|"hard"} block_type
  */
 class BlockedSite {
@@ -22,14 +17,13 @@ class BlockedSite {
   }
 
   public contains(url: string): boolean {
-    const ruleUrl = stripScheme(this.url);
-    const targetUrl = stripScheme(url);
+    const ruleUrl = this.url;
 
-    if (ruleUrl.length === 0 || !targetUrl.startsWith(ruleUrl)) {
+    if (ruleUrl.length === 0 || !url.startsWith(ruleUrl)) {
       return false;
     }
 
-    if (targetUrl.length === ruleUrl.length) {
+    if (url.length === ruleUrl.length) {
       return true;
     }
 
@@ -37,7 +31,7 @@ class BlockedSite {
       return false;
     }
 
-    const nextChar = targetUrl[ruleUrl.length];
+    const nextChar = url[ruleUrl.length];
 
     const queryIndex = ruleUrl.indexOf("?");
     if (queryIndex !== -1) {
@@ -62,7 +56,7 @@ class BlockedSite {
       (!ruleUrl.includes(":") || ruleUrl.endsWith("]")) &&
       nextChar === ":"
     ) {
-      return PORT_SUFFIX_PATTERN.test(targetUrl.slice(ruleUrl.length + 1));
+      return PORT_SUFFIX_PATTERN.test(url.slice(ruleUrl.length + 1));
     }
 
     return false;
@@ -72,22 +66,12 @@ class BlockedSite {
     return url === this.url;
   }
 
-  public matchesExactly(url: string): boolean {
-    return stripScheme(this.url) === stripScheme(url);
-  }
-
   /**
    *
    * @param {BlockedSite} site
    */
   public strongerThan(site: BlockedSite): boolean {
-    const thisLength = stripScheme(this.url).length;
-    const otherLength = stripScheme(site.url).length;
-    if (thisLength !== otherLength) {
-      return thisLength > otherLength;
-    }
-
-    return this.block_type === "hard" && site.block_type !== "hard";
+    return this.url.length > site.url.length;
   }
 
   getUrl(): string {
