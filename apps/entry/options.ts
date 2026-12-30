@@ -85,8 +85,8 @@ async function initSelect(
   });
 }
 
-let bannedWords: BannedWords;
-let regexpList: RegExpList;
+const bannedWords = new BannedWords();
+const regexpList = new RegExpList();
 
 async function showLists(): Promise<void> {
   const sites = await BlockedSitesRepository.load();
@@ -109,6 +109,9 @@ async function showLists(): Promise<void> {
 
   softBlockList.appendChild(softTable);
   hardBlockList.appendChild(hardTable);
+
+  await regexpList.load();
+  await bannedWords.load();
 }
 
 async function clear(): Promise<void> {
@@ -132,12 +135,6 @@ clearButton.addEventListener("click", clear);
 
 document.addEventListener("DOMContentLoaded", async (_) => {
   await showLists();
-
-  regexpList = new RegExpList();
-  await regexpList.load();
-
-  bannedWords = new BannedWords();
-  await bannedWords.load();
 
   await initCheckbox("developerMode", DeveloperMode);
 
@@ -168,4 +165,4 @@ document
   .addEventListener("click", exportClicked);
 document
   .getElementById("importButton")!
-  .addEventListener("click", importClicked);
+  .addEventListener("click", () => importClicked(showLists));
