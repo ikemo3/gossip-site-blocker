@@ -25,6 +25,7 @@ class RegExpList {
 
   public async load(): Promise<void> {
     const patternList = await RegExpRepository.load();
+    this.clear();
     for (const pattern of patternList) {
       const itemDiv = this.createItem(pattern);
       this.regexpList.appendChild(itemDiv);

@@ -45,7 +45,7 @@ function lineToRegexp(line: string): RegExpItem | null {
   return null;
 }
 
-async function importClicked(): Promise<void> {
+async function importClicked(refreshLists: () => Promise<void>): Promise<void> {
   // noinspection JSValidateTypes
   /**
    * @type {HTMLTextAreaElement}
@@ -97,6 +97,7 @@ async function importClicked(): Promise<void> {
 
   await RegExpRepository.addAll(regexpList);
 
+  await refreshLists();
   alert(chrome.i18n.getMessage("importCompleted"));
 }
 
