@@ -1,6 +1,13 @@
 import { Logger } from "../libs/logger";
 import { KeywordType } from "../storage/enums";
 
+// Fold width variants without expanding unrelated symbols such as "…" into "...".
+function normalizeLiteral(text: string): string {
+  return text
+    .replace(/[\u3000\uFF01-\uFFEF]+/gu, (part) => part.normalize("NFKC"))
+    .normalize("NFC");
+}
+
 export function containsInTitle(
   keywordType: KeywordType,
   keyword: string,
@@ -10,7 +17,7 @@ export function containsInTitle(
     return matchesByRegExp(title, keyword);
   }
 
-  return title.includes(keyword);
+  return normalizeLiteral(title).includes(normalizeLiteral(keyword));
 }
 
 export function containsInTitleOrContents(
@@ -27,11 +34,11 @@ export function containsInTitleOrContents(
     return matchesByRegExp(contents, keyword);
   }
 
-  if (title.includes(keyword)) {
-    return true;
-  }
-
-  return contents.includes(keyword);
+  const normalizedKeyword = normalizeLiteral(keyword);
+  return (
+    normalizeLiteral(title).includes(normalizedKeyword) ||
+    normalizeLiteral(contents).includes(normalizedKeyword)
+  );
 }
 
 export function matchesByRegExp(contents: string, keyword: string): boolean {
