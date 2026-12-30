@@ -285,6 +285,11 @@ class BlockDialog {
       isUrl = true;
     } else if (url === "regexp") {
       pattern = this.regexpText.value;
+      if (pattern === "" || $.regexp(pattern) === null) {
+        alert($.message("invalidPattern"));
+        this.regexpText.focus();
+        return;
+      }
       isUrl = false;
     } else {
       pattern = url;
